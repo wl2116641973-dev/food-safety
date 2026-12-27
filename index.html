@@ -569,7 +569,7 @@ function home(){
     <svg viewBox="0 0 100 100" aria-hidden="true"><circle r="44" cx="50" cy="50"/><circle r="44" cx="50" cy="50" pathLength="100" stroke-dashoffset="${100-100*daily/total}"/></svg>
     <div class="center"><strong>${daily}</strong><span>今日掌握</span></div>
    </div>
-   <div class="stats">${metric('已掌握',mastered+'<small>/ '+total+'</small>')+metric('正确率',n?Math.round(correct/n*100)+'<small>%</small>':'—')+metric('最高连对',state.best)}</div>
+   <div class="stats">${metric('已掌握',mastered+'<small>/ '+total+'</small>')+metric('正确率',n?Math.round(correct/n*100)+'<small>%</small>':'—')+metric('未做',total-records.length)}</div>
   </div>
   <button class="launch" data-act="${last?'resume':'seq'}">
    ${icon('play','fill')}<strong>${last?'继续刷题':'开始刷题'}</strong>
