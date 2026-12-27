@@ -56,6 +56,7 @@
 [hidden]{display:none!important}
 ::selection{background:var(--accent);color:var(--on)}
 html{accent-color:var(--accent);caret-color:var(--accent);background:var(--bg);scroll-padding-top:calc(82px + var(--safe));overscroll-behavior-x:none}
+html:has(#work:not([hidden])){scroll-padding-bottom:calc(120px + var(--bottom))}
 body{margin:0;color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
 body.locked{overflow:hidden;overscroll-behavior:none}
 body.locked #card.graded{filter:grayscale(1)}
@@ -156,12 +157,30 @@ h1{font-weight:710;letter-spacing:-.03em;font-size:clamp(26px,7.65vw,33px);line-
 @media(min-width:520px){.numbers{padding:4px 25px 17px;gap:40px}.quick{padding:0 19px}.type,.short{min-height:53px}.metric span{font-size:13px}}
 
 /* The navigation stays outside the moving question and its scroll area. */
-#work{padding-top:calc(86px + var(--safe));padding-bottom:calc(120px + var(--bottom));overflow-x:clip}
-#bar{position:fixed;top:0;left:0;right:0;z-index:7;padding-top:calc(var(--safe) + 15px);pointer-events:none}
+#work{
+ --bar-glass:rgba(255,255,255,.90);--nav-gap:15px;--dock-gap:14px;--nav-fade:18px;--dock-fade:20px;
+ --control-height:48px;--dock-height:calc(var(--control-height) + 16px);
+ padding-top:calc(var(--safe) + var(--nav-gap) + var(--control-height) + var(--nav-fade) + 5px);
+ padding-bottom:calc(var(--bottom) + var(--dock-gap) + var(--dock-height) + var(--dock-fade) + 22px);
+ overflow-x:clip
+}
+[data-theme=dark] #work{--bar-glass:rgba(28,28,30,.90)}
+#bar .glass,#bar .islet,.dock-wrap .dock{
+ background:var(--bar-glass);-webkit-backdrop-filter:saturate(180%) blur(24px);backdrop-filter:saturate(180%) blur(24px)
+}
+#bar{position:fixed;top:0;left:0;right:0;z-index:7;padding-top:calc(var(--safe) + var(--nav-gap));pointer-events:none}
 #bar>*{pointer-events:auto}
-#bar::before,.dock-wrap::before{position:absolute;content:"";inset:0 0 -21px;background:linear-gradient(var(--bg) 20%,transparent);z-index:-1;pointer-events:none}
+/* The whole control footprint is opaque. Only the strip outside it fades into the text. */
+#bar::before,.dock-wrap::before{
+ --fade:var(--nav-fade);--toward:to bottom;
+ position:absolute;content:"";inset:0 0 calc(-1 * var(--fade));z-index:-1;pointer-events:none;
+ background:linear-gradient(var(--toward),var(--bg) calc(100% - var(--fade)),transparent);
+ background:linear-gradient(var(--toward),var(--bg) calc(100% - var(--fade)),
+  color-mix(in srgb,var(--bg) 85%,transparent) calc(100% - var(--fade) * .75),
+  color-mix(in srgb,var(--bg) 15%,transparent) calc(100% - var(--fade) * .25),transparent)
+}
 #bar .icon{width:46px;height:46px}
-.islet{height:48px;max-width:calc(100% - 106px);padding:0 18px;gap:10px;overflow:hidden;position:relative;font-size:14px;font-weight:650;white-space:nowrap;line-height:1.2}
+.islet{height:var(--control-height);max-width:calc(100% - 106px);padding:0 18px;gap:10px;overflow:hidden;position:relative;font-size:14px;font-weight:650;white-space:nowrap;line-height:1.2}
 #mode{min-width:0;max-width:8em}
 .roll{display:inline-flex;align-items:center;overflow:hidden;line-height:1.22;height:1.22em;font-weight:680;letter-spacing:-.02em;flex:none;font-size:15px}
 .reel{min-width:.6em;display:flex;flex-direction:column;text-align:center;height:1.22em}
@@ -227,10 +246,10 @@ body.notifying .islet{opacity:0;transform:scale(.96)}
 .analysis h3{font-size:14px;font-weight:620;margin-top:17px}
 #workExtra{margin:15px 1px 0;gap:9px;text-align:center;flex-wrap:wrap}
 #workExtra button{min-height:44px;gap:5px;font-size:14px;color:var(--accent)}
-.dock-wrap{position:fixed;left:0;right:0;bottom:0;z-index:6;padding-bottom:calc(var(--bottom) + 14px);padding-left:max(var(--gutter),env(safe-area-inset-left,0px));padding-right:max(var(--gutter),env(safe-area-inset-right,0px));pointer-events:none}
-.dock-wrap::before{inset:-24px 0 0;background:linear-gradient(transparent,var(--bg))}
+.dock-wrap{position:fixed;left:0;right:0;bottom:0;z-index:6;padding-bottom:calc(var(--bottom) + var(--dock-gap));padding-left:max(var(--gutter),env(safe-area-inset-left,0px));padding-right:max(var(--gutter),env(safe-area-inset-right,0px));pointer-events:none}
+.dock-wrap::before{--fade:var(--dock-fade);--toward:to top;inset:calc(-1 * var(--fade)) 0 0}
 .dock{pointer-events:auto;padding:7px;gap:clamp(3px,1vw,8px)}
-.dock .icon{width:clamp(44px,12vw,56px);height:48px}
+.dock .icon{width:clamp(44px,12vw,56px);height:var(--control-height)}
 .dock .chip{font-size:16px;border-radius:35px;padding:10px;min-width:0;gap:4px}
 .dock .chip .ico{width:18px}
 .dock .icon[aria-pressed=true] .ico{animation:bloom .34s var(--spring-island)}
@@ -304,7 +323,7 @@ button,input,textarea{font-variant-numeric:tabular-nums}
  #tabs{margin:14px 0 10px}.option{padding:11px;gap:9px}.tf .option{min-height:119px}.tag{font-size:12px}
 }
 @media(max-height:500px) and (orientation:landscape){
- #bar{padding-top:calc(var(--safe) + 5px)}#work{padding-top:calc(var(--safe) + 61px);padding-bottom:calc(var(--bottom) + 94px)}.dock-wrap{padding-bottom:calc(var(--bottom) + 9px)}#notice{top:calc(var(--safe) + 4px)}
+ #work{--nav-gap:5px;--dock-gap:9px;--nav-fade:8px;--dock-fade:12px}#notice{top:calc(var(--safe) + 4px)}
 }
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
